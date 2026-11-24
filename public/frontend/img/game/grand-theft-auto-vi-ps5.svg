@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1100" viewBox="0 0 800 1100" role="img" aria-labelledby="title description">
+  <title id="title">Ilustrasi katalog Grand Theft Auto VI untuk PS5</title>
+  <desc id="description">Ilustrasi orisinal bertema kota malam, bukan cover resmi.</desc>
+  <defs>
+    <linearGradient id="sky" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#11162d"/>
+      <stop offset=".55" stop-color="#551d55"/>
+      <stop offset="1" stop-color="#ed5d71"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="0" x2="1">
+      <stop stop-color="#5af0d2"/>
+      <stop offset="1" stop-color="#ffc16b"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="1100" fill="#080d18"/>
+  <rect x="34" y="34" width="732" height="1032" rx="22" fill="url(#sky)"/>
+  <circle cx="570" cy="370" r="205" fill="#f46a8f" opacity=".34"/>
+  <path d="M34 705 185 523l103 98 133-255 140 196 90-112 115 147v469H34z" fill="#101426" opacity=".85"/>
+  <path d="M70 832h660M70 885h660M70 938h660" stroke="url(#glow)" stroke-opacity=".35" stroke-width="3"/>
+  <path d="M190 666V470h92v196m30 0V395h111v271m29 0V510h84v156m25 0V438h90v228" fill="#0b1020" stroke="#7ee8d7" stroke-opacity=".55" stroke-width="4"/>
+  <path d="M202 505h20m38 0h12m-70 46h24m46 0h12m-6-117h18m47 0h25m-72 49h17m31 0h23m-52 57h18m-12-145h20m-7 44h22m70 85h16m28-77h21m-14 48h21m-12 44h18m45-57h20m-13 43h20m-10 44h16" stroke="#f8c978" stroke-width="8"/>
+  <text x="78" y="130" fill="#7ef4dc" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" letter-spacing="7">WARUNG GAME / ILUSTRASI</text>
+  <text x="78" y="780" fill="#fff" font-family="Arial, Helvetica, sans-serif" font-size="62" font-weight="800" letter-spacing="2">GRAND THEFT</text>
+  <text x="78" y="855" fill="#fff" font-family="Arial, Helvetica, sans-serif" font-size="78" font-weight="800" letter-spacing="4">AUTO VI</text>
+  <text x="80" y="1005" fill="#a9b5d3" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="700" letter-spacing="6">PLAYSTATION 5</text>
+</svg>

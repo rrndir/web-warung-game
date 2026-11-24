@@ -10,11 +10,13 @@ use App\Models\User;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Http;
+use Database\Seeders\TrendingGameCatalogSeeder;
 use Tests\TestCase;
 
 class CustomerShoppingTest extends TestCase
@@ -180,6 +182,158 @@ class CustomerShoppingTest extends TestCase
             ->assertJsonPath('message', 'Produk sedang habis.');
 
         $this->assertDatabaseMissing('order', ['customer_id' => Customer::where('user_id', $user->id)->value('id')]);
+    }
+
+    public function test_customer_cannot_add_product_without_a_configured_price(): void
+    {
+        [$user] = $this->createCustomer();
+        $product = $this->createProduct($user, ['harga' => 0, 'stok' => 1]);
+
+        $this->actingAs($user)
+            ->postJson(route('order.addToCart', $product->id))
+            ->assertUnprocessable()
+            ->assertJsonPath('message', 'Harga produk belum tersedia. Silakan hubungi toko.');
+
+        $this->assertDatabaseMissing('order', ['customer_id' => Customer::where('user_id', $user->id)->value('id')]);
+    }
+
+    public function test_homepage_displays_products_with_unconfigured_prices_as_contact_items(): void
+    {
+        DB::table('kategori')->insert(['id' => 1, 'nama_kategori' => 'PlayStation']);
+        [$user] = $this->createCustomer();
+        $this->createProduct($user, [
+            'nama_produk' => 'PlayStation 5',
+            'foto' => 'playstation-5-photo.jpg',
+            'harga' => 0,
+            'stok' => 0,
+        ]);
+
+        $this->get(route('beranda'))
+            ->assertOk()
+            ->assertSee('PlayStation 5')
+            ->assertSee('Hubungi toko untuk harga')
+            ->assertSee('Harga segera tersedia')
+            ->assertSee('storage/img-produk/thumb_md_playstation-5-photo.jpg', false);
+    }
+
+    public function test_homepage_displays_market_price_and_product_photo_for_console(): void
+    {
+        DB::table('kategori')->insert(['id' => 1, 'nama_kategori' => 'PlayStation']);
+        [$user] = $this->createCustomer();
+        $this->createProduct($user, [
+            'nama_produk' => 'PlayStation 5',
+            'foto' => 'playstation-5-photo.jpg',
+            'harga' => 9000000,
+            'stok' => 0,
+        ]);
+
+        $this->get(route('beranda'))
+            ->assertOk()
+            ->assertSee('PlayStation 5')
+            ->assertSee('Rp. 9.000.000')
+            ->assertSee('storage/img-produk/thumb_md_playstation-5-photo.jpg', false);
+    }
+
+    public function test_trending_game_catalog_adds_new_items_without_overwriting_admin_edits(): void
+    {
+        $originalPublicPath = $this->app->publicPath();
+        $testPublicPath = storage_path('framework/testing/trending-games-' . bin2hex(random_bytes(6)));
+
+        try {
+            foreach ([
+                'gta iv',
+                'resident evil requim',
+                'zelda.png',
+            ] as $image) {
+                $destination = $testPublicPath . '/image/' . $image;
+                File::ensureDirectoryExists(dirname($destination));
+                $this->assertTrue(File::copy(base_path('public/image/' . $image), $destination));
+            }
+
+            $this->app->usePublicPath($testPublicPath);
+            User::create([
+                'nama' => 'Administrator',
+                'email' => 'admin@example.test',
+                'role' => '1',
+                'status' => 1,
+                'password' => Hash::make('admin-password'),
+            ]);
+
+            (new TrendingGameCatalogSeeder())->run();
+
+            $this->assertDatabaseHas('produk', [
+                'nama_produk' => 'Rockstar Games Grand Theft Auto VI PS5 Code-in-Box Region 3',
+                'harga' => 1390000,
+                'stok' => 0,
+                'status' => 1,
+            ]);
+            $this->assertDatabaseHas('produk', [
+                'nama_produk' => 'Capcom Resident Evil Requiem PS5',
+                'harga' => 940000,
+                'stok' => 0,
+                'status' => 1,
+                'foto' => 'resident-evil-requiem-cover.jpg',
+            ]);
+            $this->assertDatabaseHas('produk', [
+                'nama_produk' => 'Rockstar Games Grand Theft Auto VI PS5 Code-in-Box Region 3',
+                'foto' => 'grand-theft-auto-vi-cover.jpg',
+            ]);
+            $this->assertDatabaseHas('produk', [
+                'nama_produk' => 'Nintendo The Legend of Zelda: Ocarina of Time Nintendo Switch 2',
+                'harga' => 1735000,
+                'stok' => 0,
+                'foto' => 'zelda-ocarina-of-time-switch-2.png',
+                'status' => 1,
+            ]);
+            $this->assertFileExists($testPublicPath . '/storage/img-produk/thumb_md_grand-theft-auto-vi-cover.jpg');
+            $this->assertFileExists($testPublicPath . '/storage/img-produk/thumb_md_resident-evil-requiem-cover.jpg');
+            $this->assertFileExists($testPublicPath . '/storage/img-produk/thumb_md_zelda-ocarina-of-time-switch-2.png');
+
+            $response = $this->get(route('beranda'))
+                ->assertOk()
+                ->assertSee('The Legend of Zelda: Ocarina of Time')
+                ->assertSee('Rp. 1.735.000')
+                ->assertSee('RESMI • NINTENDO SWITCH 2')
+                ->assertSee('image/zeldaaaa.png')
+                ->assertSee('image/zeldda.jpg')
+                ->assertSee('Resmi dirilis 5 November 2026')
+                ->assertSee('Grand Theft Auto VI')
+                ->assertSee('Resident Evil Requiem')
+                ->assertSee('Rp. 1.390.000')
+                ->assertSee('Stok Habis')
+                ->assertSee('storage/img-produk/thumb_md_grand-theft-auto-vi-cover.jpg', false)
+                ->assertSee('storage/img-produk/thumb_md_resident-evil-requiem-cover.jpg', false)
+                ->assertSee('Nintendo Switch 2');
+            $response->assertDontSee('frontend/banner/banner web.jpeg')
+                ->assertDontSee('frontend/banner/banner-wukong.jpg');
+            $zeldaProduct = Produk::where('nama_produk', 'Nintendo The Legend of Zelda: Ocarina of Time Nintendo Switch 2')->firstOrFail();
+            $response->assertSee('storage/img-produk/thumb_md_zelda-ocarina-of-time-switch-2.png', false)
+                ->assertSee('Rp. 1.735.000')
+                ->assertSee('Stok Habis');
+            $this->assertEquals(1735000, $zeldaProduct->harga);
+            $this->assertStringContainsString('https://www.nintendo.com/us/nintendo-direct/9-8-2026/', $zeldaProduct->detail);
+
+            Produk::where('nama_produk', 'Rockstar Games Grand Theft Auto VI PS5 Code-in-Box Region 3')
+                ->update(['harga' => 1500000, 'stok' => 4, 'foto' => 'old-game-image.jpg']);
+            $zeldaProduct->update(['harga' => 1800000]);
+
+            (new TrendingGameCatalogSeeder())->run();
+
+            $this->assertDatabaseHas('produk', [
+                'nama_produk' => 'Rockstar Games Grand Theft Auto VI PS5 Code-in-Box Region 3',
+                'harga' => 1500000,
+                'stok' => 4,
+                'foto' => 'grand-theft-auto-vi-cover.jpg',
+            ]);
+            $this->assertDatabaseHas('produk', [
+                'nama_produk' => 'Nintendo The Legend of Zelda: Ocarina of Time Nintendo Switch 2',
+                'harga' => 1800000,
+                'stok' => 0,
+            ]);
+        } finally {
+            $this->app->usePublicPath($originalPublicPath);
+            File::deleteDirectory($testPublicPath);
+        }
     }
 
     public function test_customer_cannot_add_more_than_available_stock(): void

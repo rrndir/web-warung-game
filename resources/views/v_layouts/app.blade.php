@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 
 <head>
     <meta charset="utf-8">
@@ -22,7 +22,7 @@
     <!-- The above 3 meta tags *must* come first in the head; any other head content must come *after* these tags -->
 
     <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('image/icon_univ_bsi.png') }}">
-    <title>tokoonline</title>
+    <title>Warung Game</title>
 
     <!-- Google font -->
     <link href="https://fonts.googleapis.com/css?family=Hind:400,700" rel="stylesheet">
@@ -134,7 +134,7 @@
 
 </head>
 
-<body>
+<body class="gaming-theme">
     @if(session()->has('msgError'))
         <div style="position:fixed;top:20px;right:20px;z-index:9999;max-width:420px;padding:12px 18px;background:#f2dede;color:#a94442;border:1px solid #ebccd1;border-radius:4px;">
             {{ session('msgError') }}
@@ -150,7 +150,7 @@
         <!-- top Header -->
         <div id="top-header">
             <div class="container">
-                <h2 style="color:white;">Warung <span style="color:#ad0f0f">Game</span></h2>
+                <h2 style="color:white;">Warung <span style="color:#e31b23">Game</span></h2>
             </div>
         </div>
         <!-- /top Header -->
@@ -162,8 +162,8 @@
 
             <!-- Logo -->
             <div class="header-logo" style="display: flex; align-items: center; gap: 15px;">
-                <a class="logo" href="#">
-                    <img src="{{ asset('image/wg.png') }}" style="border-radius: 10px; height: 50px;" alt="">
+                <a class="logo" href="{{ route('beranda') }}">
+                    <img src="{{ asset('image/wg.png') }}" style="border-radius: 10px; height: 50px;" alt="Warung Game">
                 </a>
 
                 <!-- Menu NAV berpindah ke sini -->
@@ -289,20 +289,22 @@
 <!-- HOME -->
 <div id="home" class="full-banner">
     <div id="home-slick">
-        <!-- banner -->
-        <div class="banner banner-1">
-            <img src="{{ asset('frontend/banner/banner web.jpeg') }}"alt="Banner Wukong">
-            <div class="banner-caption text-center">
-                
-                
+        <div class="banner banner-1 game-banner game-banner--release" aria-label="The Legend of Zelda: Ocarina of Time">
+            <img src="{{ asset('image/zeldaaaa.png') }}" alt="Link dan Navi di hutan dalam The Legend of Zelda: Ocarina of Time">
+            <div class="banner-caption game-banner-caption">
+                <span class="game-banner-eyebrow">RESMI • NINTENDO SWITCH 2</span>
+                <h1>The Legend of Zelda: Ocarina of Time</h1>
+                <p>Petualangan klasik yang dibangun ulang untuk generasi baru. Resmi dirilis 5 November 2026.</p>
+                <a class="primary-btn" href="{{ route('produk.all') }}">Lihat katalog <i class="fa fa-arrow-right"></i></a>
             </div>
         </div>
-        <div class="banner banner-1">
-            <img src="{{ asset('frontend/banner/banner-wukong.jpg') }}"alt="Banner Wukong">
-            <div class="banner-caption text-center">
-                <h1>AUTUMN SALE</h1>
-                <h3 class="red-color font-weak">DISKON 10%</h3>
-                <button class="primary-btn">BELI SEKARANG!!</button>
+        <div class="banner banner-1 game-banner game-banner--release" aria-label="Dunia The Legend of Zelda: Ocarina of Time">
+            <img src="{{ asset('image/zeldda.jpg') }}" alt="Peta dunia Hyrule dalam The Legend of Zelda: Ocarina of Time">
+            <div class="banner-caption game-banner-caption">
+                <span class="game-banner-eyebrow">NINTENDO SWITCH 2 • SUDAH DIRILIS</span>
+                <h1>The Legend of Zelda: Ocarina of Time</h1>
+                <p>Jelajahi Hyrule dan ikuti perjalanan Link. Rilis 5 November 2026.</p>
+                <a class="primary-btn" href="{{ route('produk.all') }}">Lihat katalog <i class="fa fa-arrow-right"></i></a>
             </div>
         </div>
     </div>
@@ -321,7 +323,7 @@
                 <div id="aside" class="col-md-3">
                     <!-- aside widget -->
                     <div class="aside">
-                        <h3 class="aside-title">Top Rated Product</h3>
+                        <h3 class="aside-title">Pilihan Terbaru</h3>
                         @isset($produk)
                             @forelse($produk->take(2) as $row)
                                 <div class="product product-widget">
@@ -422,13 +424,13 @@
                     <div class="footer">
                         <!-- footer logo -->
                         <div class="footer-logo">
-                            <a class="logo" href="#">
-                                <img src="./img/logo.png" alt="">
+                            <a class="logo" href="{{ route('beranda') }}">
+                                <img src="{{ asset('image/wg.png') }}" alt="Warung Game">
                             </a>
                         </div>
                         <!-- /footer logo -->
 
-                        <p>Warung Game adalah toko terpercaya untuk para gamer sejati! Menyediakan berbagai kebutuhan gaming mulai dari game original, aksesoris gaming, hingga perangkat keras seperti keyboard mechanical dan mouse RGB. Nikmati pengalaman belanja mudah, harga terjangkau, dan pelayanan cepat!</p>
+                        <p>Warung Game menyediakan game terbaru, konsol PlayStation, Nintendo Switch, Xbox, serta aksesori gaming. Cek detail dan ketersediaan produk sebelum memesan.</p>
 
                         <!-- footer social -->
                         <ul class="footer-social">

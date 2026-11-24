@@ -16,7 +16,7 @@
         <div class="col-md-6"> 
             <div id="product-main-view"> 
                 <div class="product-view"> 
-                    <img src="{{ asset('storage/img-produk/thumb_lg_' . $row->foto) }}" alt=""> 
+                    <img src="{{ asset('storage/img-produk/thumb_lg_' . $row->foto) }}" alt="{{ $row->nama_produk }}">
                 </div> 
                 <div class="product product-video">
                     <div class="product-view">
@@ -36,8 +36,8 @@
             </div> 
             <div id="product-view">
             <div class="product-view"> 
-                    <img src="{{ asset('storage/img-produk/thumb_sm_' . $row->foto) }}" 
-alt=""> 
+                    <img src="{{ asset('storage/img-produk/thumb_sm_' . $row->foto) }}"
+                         alt="{{ $row->nama_produk }}">
                 </div> 
                 @foreach ($fotoProdukTambahan as $item) 
                 <div class="product-view"> 
@@ -56,7 +56,14 @@ alt="">
                     <span class="sale">{{ $row->kategori->nama_kategori }}</span> 
                 </div> 
                 <h2 class="product-name">{{ $row->nama_produk }}</h2> 
-                <h3 class="product-price">Rp. {{ number_format($row->harga, 0, ',', '.') }} 
+                <h3 class="product-price">
+                    @if($row->harga > 0)
+                        Rp. {{ number_format($row->harga, 0, ',', '.') }}
+                    @elseif($row->kategori->nama_kategori === 'Nintendo Switch 2')
+                        Hubungi toko untuk harga dan stok
+                    @else
+                        Hubungi toko untuk harga
+                    @endif
 </h3> 
                 <p> 
                     {!! $row->detail !!} 
@@ -73,7 +80,11 @@ alt="">
                 </div> 
  
                 <div class="product-btns"> 
-                    @if(Auth::check() && (string) Auth::user()->role === '2')
+                    @if($row->harga <= 0)
+                        <button type="button" class="primary-btn add-to-cart" disabled>{{ $row->kategori->nama_kategori === 'Nintendo Switch 2' ? 'Stok belum tersedia' : 'Harga segera tersedia' }}</button>
+                    @elseif($row->stok < 1)
+                        <button type="button" class="primary-btn add-to-cart" disabled>Stok Habis</button>
+                    @elseif(Auth::check() && (string) Auth::user()->role === '2')
                         <form action="{{ route('order.addToCart', $row->id) }}" method="post" class="js-add-to-cart" style="display: inline-block;">
                             @csrf
                             <button type="submit" class="primary-btn add-to-cart" {{ $row->status != 1 || $row->stok < 1 ? 'disabled' : '' }}>

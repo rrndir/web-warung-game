@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1100" viewBox="0 0 800 1100" role="img" aria-labelledby="title description">
+  <title id="title">Ilustrasi katalog Grand Theft Auto VI untuk Xbox Series X|S</title>
+  <desc id="description">Ilustrasi orisinal bertema kota malam, bukan cover resmi.</desc>
+  <defs>
+    <linearGradient id="sky" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#11162d"/>
+      <stop offset=".55" stop-color="#174d58"/>
+      <stop offset="1" stop-color="#26b898"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="1100" fill="#080d18"/>
+  <rect x="34" y="34" width="732" height="1032" rx="22" fill="url(#sky)"/>
+  <circle cx="568" cy="356" r="220" fill="#c6ff8c" opacity=".23"/>
+  <path d="m34 714 127-148 124 105 145-256 125 202 103-121 108 146v390H34z" fill="#101426" opacity=".88"/>
+  <path d="M80 820h640M80 882h640M80 944h640" stroke="#70f0c2" stroke-opacity=".42" stroke-width="3"/>
+  <path d="M150 694V482h100v212m40 0V402h105v292m38 0V527h90v167m33 0V443h104v251" fill="#0b1020" stroke="#82f1c6" stroke-opacity=".65" stroke-width="4"/>
+  <path d="M170 520h20m35 0h10m-64 48h20m45 0h10m-30-133h20m48 0h24m-65 47h18m36 0h23m-5 72h18m-15-126h18m62 51h20m-9 49h20m-1 48h18m60-87h18m48 42h18m-14 48h20" stroke="#c6ff8c" stroke-width="8"/>
+  <text x="78" y="130" fill="#c6ff8c" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" letter-spacing="7">WARUNG GAME / ILUSTRASI</text>
+  <text x="78" y="780" fill="#fff" font-family="Arial, Helvetica, sans-serif" font-size="62" font-weight="800" letter-spacing="2">GRAND THEFT</text>
+  <text x="78" y="855" fill="#fff" font-family="Arial, Helvetica, sans-serif" font-size="78" font-weight="800" letter-spacing="4">AUTO VI</text>
+  <text x="80" y="1005" fill="#c6ff8c" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="700" letter-spacing="5">XBOX SERIES X|S</text>
+</svg>

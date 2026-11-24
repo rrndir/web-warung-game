@@ -22,6 +22,9 @@ class OrderController extends Controller
             if (!$produk->status) {
                 return ['error' => 'Produk ini sedang tidak tersedia.'];
             }
+            if ($produk->harga <= 0) {
+                return ['error' => 'Harga produk belum tersedia. Silakan hubungi toko.'];
+            }
             if ($produk->stok < 1) {
                 return ['error' => 'Produk sedang habis.'];
             }

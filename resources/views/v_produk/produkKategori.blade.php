@@ -18,17 +18,29 @@
                             <i class="fa fa-search-plus"></i> Detail Produk
                         </button>
                     </a>
-                    <img src="{{ asset('storage/img-produk/thumb_md_' . $row->foto) }}"
-                         style="border-radius:10px;width:100%;height:320px;object-fit:cover"
+                    <img class="catalog-product-image"
+                         src="{{ asset('storage/img-produk/thumb_md_' . $row->foto) }}"
                          alt="{{ $row->nama_produk }}">
                 </div>
                 <div class="product-body">
-                    <h3 class="product-price">Rp. {{ number_format($row->harga, 0, ',', '.') }}</h3>
+                    <h3 class="product-price">
+                        @if($row->harga > 0)
+                            Rp. {{ number_format($row->harga, 0, ',', '.') }}
+                        @elseif($row->kategori->nama_kategori === 'Nintendo Switch 2')
+                            Hubungi toko untuk harga dan stok
+                        @else
+                            Hubungi toko untuk harga
+                        @endif
+                    </h3>
                     <h2 class="product-name">
                         <a href="{{ route('produk.detail', $row->id) }}">{{ $row->nama_produk }}</a>
                     </h2>
                     <div class="product-btns">
-                        @if(Auth::check() && (string) Auth::user()->role === '2')
+                        @if($row->harga <= 0)
+                            <button type="button" class="primary-btn add-to-cart" disabled>{{ $row->kategori->nama_kategori === 'Nintendo Switch 2' ? 'Stok belum tersedia' : 'Harga segera tersedia' }}</button>
+                        @elseif($row->stok < 1)
+                            <button type="button" class="primary-btn add-to-cart" disabled>Stok Habis</button>
+                        @elseif(Auth::check() && (string) Auth::user()->role === '2')
                             <form action="{{ route('order.addToCart', $row->id) }}" method="post" class="js-add-to-cart">
                                 @csrf
                                 <button type="submit" class="primary-btn add-to-cart" {{ $row->stok < 1 ? 'disabled' : '' }}>

@@ -40,6 +40,7 @@ class DatabaseSeeder extends Seeder
             'Open World',
             'RPG',
             'Sports',
+            'Survival Horror',
         ];
 
         foreach ($categories as $categoryName) {
@@ -47,5 +48,7 @@ class DatabaseSeeder extends Seeder
         }
 
         $this->call(GameCatalogSeeder::class);
+        $this->call(GamingHardwareCatalogSeeder::class);
+        $this->call(TrendingGameCatalogSeeder::class);
     }
 }

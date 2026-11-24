@@ -16,7 +16,7 @@ class BerandaController extends Controller
 
     public function index()
     {
-        $produk = Produk::where('status', 1)->orderBy('id', 'asc')->paginate(6);
+        $produk = Produk::where('status', 1)->orderBy('id', 'desc')->paginate(9);
         return view('v_beranda.index', [
             'judul' => 'Halaman Beranda',
             'produk' => $produk,
