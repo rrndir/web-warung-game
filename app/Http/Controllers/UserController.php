@@ -3,11 +3,69 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\Order;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 
 class UserController extends Controller
 {
+    public function formUser(Request $request)
+    {
+        $filters = $this->validateReportDates($request);
+        $orders = $this->purchaseHistoryQuery($filters);
+
+        return view('backend.v_laporan.user', [
+            'judul' => 'Laporan Riwayat Pembelian User',
+            'orders' => $orders->paginate(20)->withQueryString(),
+            'summary' => $this->purchaseHistorySummary($filters),
+            'filters' => $filters,
+            'printMode' => false,
+        ]);
+    }
+
+    public function cetakUser(Request $request)
+    {
+        $filters = $this->validateReportDates($request);
+        $orders = $this->purchaseHistoryQuery($filters)->get();
+
+        return view('backend.v_laporan.user', [
+            'judul' => 'Laporan Riwayat Pembelian User',
+            'orders' => $orders,
+            'summary' => $this->purchaseHistorySummary($filters),
+            'filters' => $filters,
+            'printMode' => true,
+        ]);
+    }
+
+    private function validateReportDates(Request $request): array
+    {
+        return $request->validate([
+            'tanggal_awal' => ['nullable', 'date'],
+            'tanggal_akhir' => ['nullable', 'date', 'after_or_equal:tanggal_awal'],
+        ]);
+    }
+
+    private function purchaseHistoryQuery(array $filters)
+    {
+        return Order::with(['customer.user', 'orderItems.produk'])
+            ->when($filters['tanggal_awal'] ?? null, fn ($query, $date) => $query->whereDate('created_at', '>=', $date))
+            ->when($filters['tanggal_akhir'] ?? null, fn ($query, $date) => $query->whereDate('created_at', '<=', $date))
+            ->latest('created_at');
+    }
+
+    private function purchaseHistorySummary(array $filters): array
+    {
+        $orders = Order::query()
+            ->when($filters['tanggal_awal'] ?? null, fn ($query, $date) => $query->whereDate('created_at', '>=', $date))
+            ->when($filters['tanggal_akhir'] ?? null, fn ($query, $date) => $query->whereDate('created_at', '<=', $date));
+
+        return [
+            'orders' => (clone $orders)->count(),
+            'customers' => (clone $orders)->distinct()->count('customer_id'),
+            'paid_total' => (clone $orders)->where('payment_status', 'paid')->sum('total_harga'),
+        ];
+    }
+
     /**
      * Display a listing of the resource.
      */

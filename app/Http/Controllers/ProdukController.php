@@ -6,7 +6,11 @@ use Illuminate\Http\Request;
 use App\Models\Produk;
 use App\Models\FotoProduk;
 use App\Models\Kategori;
+use App\Models\Customer;
+use App\Models\Order;
+use App\Models\ProductReview;
 use App\Helpers\ImageHelper;
+use Illuminate\Support\Facades\Auth;
 
 class ProdukController extends Controller
 {
@@ -268,11 +272,49 @@ class ProdukController extends Controller
         $fotoProdukTambahan = FotoProduk::where('produk_id', $id)->get();
         $detail = Produk::findOrFail($id);
         $kategori = Kategori::orderBy('nama_kategori', 'desc')->get();
+        $reviews = ProductReview::with('customer.user')
+            ->where('produk_id', $detail->id);
+        $reviewStats = (clone $reviews)->selectRaw(
+            'COUNT(*) as total, AVG(rating) as average_rating, SUM(CASE WHEN recommended = 1 THEN 1 ELSE 0 END) as recommended_count'
+        )->first();
+        $recommendedReviews = (clone $reviews)
+            ->where('recommended', true)
+            ->latest()
+            ->take(10)
+            ->get();
+        $recentReviews = (clone $reviews)
+            ->latest()
+            ->take(10)
+            ->get();
+        $existingReview = null;
+        $canReview = false;
+        $verifiedCustomerIds = Order::where('status', 'completed')
+            ->whereHas('orderItems', fn ($query) => $query->where('produk_id', $detail->id))
+            ->pluck('customer_id')
+            ->unique()
+            ->values();
+
+        if (Auth::check() && (string) Auth::user()->role === '2' && (bool) Auth::user()->status) {
+            $customer = Customer::where('user_id', Auth::id())->first();
+            if ($customer) {
+                $canReview = true;
+                $existingReview = ProductReview::where('produk_id', $detail->id)
+                    ->where('customer_id', $customer->id)
+                    ->first();
+            }
+        }
+
         return view('v_produk.detail', [
             'judul' => 'Detail Produk',
             'kategori' => $kategori,
             'row' => $detail,
-            'fotoProdukTambahan' => $fotoProdukTambahan
+            'fotoProdukTambahan' => $fotoProdukTambahan,
+            'reviewStats' => $reviewStats,
+            'recommendedReviews' => $recommendedReviews,
+            'recentReviews' => $recentReviews,
+            'canReview' => $canReview,
+            'existingReview' => $existingReview,
+            'verifiedCustomerIds' => $verifiedCustomerIds,
         ]);
     }
 

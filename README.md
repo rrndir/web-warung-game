@@ -192,39 +192,13 @@ Gunakan akun admin yang dibuat melalui database seeder atau buat akun baru langs
 - Setiap produk dapat dihubungkan dengan satu kategori.
 - Cover produk disimpan sebagai file gambar dan thumbnail melalui kolom `foto`.
 - Seeder menyediakan produk bermerk dan model spesifik: Sony PlayStation 3 Slim 160GB dan PlayStation 4 Slim 500GB stok lama; Sony PlayStation 5 Disc Edition; Nintendo Switch OLED Neon Red/Blue; Microsoft Xbox Series X 1TB dan Xbox One Wireless Controller Model 1697; Hama PS4 Gaming Headset; serta GIGABYTE AORUS AGC300 Gaming Chair.
-- Katalog contoh menganggap produk baru sesuai permintaan. PS3 dan PS4 sudah tidak diproduksi, sehingga hanya layak ditawarkan sebagai stok lama; verifikasi kondisi unit, segel, kelengkapan, dan garansi terlebih dahulu. Harga adalah acuan listing/estimasi pada 24 November 2026, bukan jaminan transaksi. Stok sengaja tetap 0 karena stok nyata belum dikonfirmasi; atur stok melalui panel admin sebelum menerima pesanan.
-- Katalog rilisan baru menambahkan Grand Theft Auto VI untuk PS5 (code-in-box Region 3) dan Xbox Series X|S (download code), serta Resident Evil Requiem untuk PS5. Harga merupakan snapshot listing marketplace pada 24 November 2026; format, region, harga jual, dan ketersediaan harus dikonfirmasi sebelum transaksi. Produk baru disisipkan tanpa menimpa harga atau stok yang telah diubah admin.
-- The Legend of Zelda: Ocarina of Time untuk Nintendo Switch 2 adalah remake resmi yang diumumkan Nintendo Direct 8 September 2026 dan dirilis 5 November 2026. Produk tampil di kategori `Nintendo Switch 2`; gambar katalog berasal dari pemilik toko. Harga referensi Rp 1.735.000 merupakan konversi US$94,95 pada screenshot NintendoEverything dengan kurs jual USD BCA Rp 18.275 per dolar, dibulatkan ke ribuan terdekat pada 24 November 2026. Harga tersebut bukan konfirmasi harga lokal; stok Warung Game tetap 0 hingga dikonfirmasi.
+- Katalog rilisan baru menambahkan Grand Theft Auto VI untuk PS5 (code-in-box Region 3) dan Xbox Series X|S (download code), serta Resident Evil Requiem untuk PS5.
+- The Legend of Zelda: Ocarina of Time untuk Nintendo Switch 2 tampil di kategori `Nintendo Switch 2`.
 - Dua slide banner beranda memakai gambar Zelda dari pemilik toko: `public/image/zeldaaaa.png` dan `public/image/zeldda.jpg`; keduanya mempromosikan Ocarina of Time sebagai game resmi Nintendo Switch 2.
-- Foto di katalog adalah foto referensi model, bukan foto unit persediaan Warung Game. Kredit dan lisensi foto ditampilkan di halaman detail produk dan dicatat di bawah.
 - Untuk menambahkan kategori dan contoh produk perangkat ke database yang sudah ada, jalankan `php artisan db:seed --class=GamingHardwareCatalogSeeder`. Seeder ini membutuhkan akun admin yang sudah tersedia.
 - Untuk menambahkan katalog rilisan baru ke database yang sudah ada, jalankan `php artisan db:seed --class=TrendingGameCatalogSeeder`. Seeder ini membutuhkan akun admin dan tidak mengubah produk yang sudah ada.
 
-### Harga acuan dan sumber
-
-Pembanding listing baru/stok lama diperiksa pada 24 November 2026. Marketplace dapat mencampur varian, kondisi, dan kelengkapan; nilai katalog adalah acuan, bukan penawaran stok terverifikasi.
-
-| Produk | Harga acuan |
-| --- | ---: |
-| Sony PlayStation 3 Slim 160GB (stok lama) | Rp 2.200.000 |
-| Sony PlayStation 4 Slim 500GB (stok lama) | Rp 3.400.000 |
-| Sony PlayStation 5 Disc Edition | Rp 11.500.000 |
-| Nintendo Switch OLED Neon Red/Blue | Rp 5.900.000 |
-| Microsoft Xbox Series X 1TB | Rp 12.500.000 |
-| Microsoft Xbox One Wireless Controller Model 1697 (stok lama) | Rp 1.200.000 |
-| Hama PS4 Gaming Headset (stok lama) | Rp 350.000* |
-| GIGABYTE AORUS AGC300 Gaming Chair | Rp 3.298.000 |
-
-Pembanding: [PS3 Slim baru/stok lama](https://biggo.id/s/ps3+slim+segel+baru), [PS4 Slim 500GB baru/stok lama](https://biggo.id/s/ps4+slim+500gb+baru+segel), [PS5 Slim Disc baru](https://biggo.id/s/ps5+slim+disc+baru), [Switch OLED baru](https://biggo.id/s/nintendo+switch+oled+baru), [Xbox Series X baru](https://biggo.id/s/xbox+series+x+baru), [Xbox Wireless Controller baru](https://biggo.id/s/xbox+wireless+controller+baru), dan [AORUS AGC300](https://biggo.id/s/aorus+gaming+chair). *Harga headset Hama adalah estimasi; listing baru yang dapat dibandingkan untuk model tepat ini tidak ditemukan, jadi konfirmasi ke pemasok sebelum dipublikasikan sebagai harga final.
-
 ### Rilisan game terbaru
-
-| Produk | Harga referensi |
-| --- | ---: |
-| Rockstar Games Grand Theft Auto VI PS5 Code-in-Box Region 3 | Rp 1.390.000 |
-| Rockstar Games Grand Theft Auto VI Xbox Series X\|S Download Code | Rp 1.679.000 |
-| Capcom Resident Evil Requiem PS5 | Rp 940.000 |
-| Nintendo The Legend of Zelda: Ocarina of Time Nintendo Switch 2 | Rp 1.735.000 (konversi referensi US$94,95; harga lokal/stok belum dikonfirmasi) |
 
 Informasi rilis/platform: [Grand Theft Auto VI di PlayStation](https://www.playstation.com/en-us/games/grand-theft-auto-vi/), [Grand Theft Auto VI di Rockstar Games](https://www.rockstargames.com/VI), [Resident Evil Requiem di PlayStation](https://www.playstation.com/en-us/games/resident-evil-requiem/), [Nintendo Direct Zelda 40th Anniversary](https://www.nintendo.com/us/nintendo-direct/9-8-2026/), [pengumuman Nintendo](https://www.nintendo.com/us/whatsnew/the-legend-of-zelda-40th-anniversary-celebration-revealed-in-new-nintendo-direct-presentation/), dan [Nintendo Store Ocarina of Time](https://www.nintendo.com/us/store/products/the-legend-of-zelda-ocarina-of-time-switch-2/). Pembanding harga: [GTA VI PS5](https://biggo.id/s/grand+theft+auto+vi+ps5+disc), [GTA VI Xbox](https://biggo.id/s/grand+theft+auto+vi+xbox+series+x), dan [Resident Evil Requiem PS5](https://biggo.id/s/resident+evil+requiem+ps5). Foto GTA VI, Resident Evil Requiem, dan Zelda pada katalog berasal dari gambar yang ditambahkan pemilik toko.
 

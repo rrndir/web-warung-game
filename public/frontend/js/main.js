@@ -101,8 +101,30 @@
   });
 
   // PRODUCT DETAILS SLICK
-  $('#product-main-view').slick({
-    infinite: true,
+  var productMainView = $('#product-main-view');
+  var hasProductVideo = productMainView.find('video').length > 0;
+
+  productMainView.on('init', function(event, slick) {
+    var video = $(slick.$slides[0]).find('video').get(0);
+    if (video) {
+      video.play().catch(function(error) {
+        console.warn('Product video autoplay was blocked by the browser.', error);
+      });
+    }
+  }).on('afterChange', function(event, slick, currentSlide) {
+    $(slick.$slides).find('video').each(function(index) {
+      if (index === currentSlide) {
+        this.play().catch(function(error) {
+          console.warn('Product video playback could not start.', error);
+        });
+      } else {
+        this.pause();
+      }
+    });
+  });
+
+  productMainView.slick({
+    infinite: !hasProductVideo,
     speed: 300,
     dots: false,
     arrows: true,
@@ -111,16 +133,17 @@
   });
 
   $('#product-view').slick({
-    slidesToShow: 3,
+    infinite: !hasProductVideo,
+    slidesToShow: hasProductVideo ? 5 : 3,
     slidesToScroll: 1,
     arrows: true,
-    centerMode: true,
+    centerMode: !hasProductVideo,
     focusOnSelect: true,
     asNavFor: '#product-main-view',
   });
 
   // PRODUCT ZOOM
-  $('#product-main-view .product-view').zoom();
+  $('#product-main-view .product-view').has('img').zoom();
 
   // PRICE SLIDER
   var slider = document.getElementById('price-slider');

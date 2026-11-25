@@ -161,14 +161,14 @@
         <div class="container" style="display: flex; align-items: center; justify-content: space-between; gap: 20px;">
 
             <!-- Logo -->
-            <div class="header-logo" style="display: flex; align-items: center; gap: 15px;">
+            <div class="header-logo">
                 <a class="logo" href="{{ route('beranda') }}">
-                    <img src="{{ asset('image/wg.png') }}" style="border-radius: 10px; height: 50px;" alt="Warung Game">
+                    <img class="site-brand-logo" src="{{ asset('image/logobaru-header.jpeg') }}" alt="Warung Game">
                 </a>
 
                 <!-- Menu NAV berpindah ke sini -->
                 <div class="menu-nav open" id="menuNav">
-                    <ul class="menu-list" style="display: flex; gap: 15px; margin: 0; padding: 0; list-style: none;">
+                    <ul class="menu-list">
                         <li><a href="{{ route('beranda') }}">Beranda</a></li>
                         <li><a href="{{ route('produk.all') }}">Produk</a></li>
                         <li><a href="{{ route('lokasi') }}">Lokasi</a></li>
@@ -425,7 +425,7 @@
                         <!-- footer logo -->
                         <div class="footer-logo">
                             <a class="logo" href="{{ route('beranda') }}">
-                                <img src="{{ asset('image/wg.png') }}" alt="Warung Game">
+                                <img class="site-brand-logo" src="{{ asset('image/logobaru-header.jpeg') }}" alt="Warung Game">
                             </a>
                         </div>
                         <!-- /footer logo -->

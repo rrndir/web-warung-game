@@ -53,7 +53,7 @@
                         <b class="logo-icon p-l-10">
                             <!--You can put here icon as well // <i class="wi wi-sunset"></i> //-->
                             <!-- Dark Logo icon -->
-                            <img src="{{ asset('image/wg.png') }}" width="50" height="50" alt="homepage" class="light-logo" />
+                            <img src="{{ asset('image/logobaru.jpeg') }}" width="90" height="50" alt="Warung Game" class="light-logo" />
 
                         </b>
                         <!--End Logo icon -->

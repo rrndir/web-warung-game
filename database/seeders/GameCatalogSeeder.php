@@ -66,18 +66,33 @@ class GameCatalogSeeder extends Seeder
                 'foto' => 'ea-sports-fc-26.jpg',
                 'detail' => '<p>EA SPORTS FC 26 menghadirkan pengalaman sepak bola modern dari EA Sports.</p><p>Mainkan klub favorit, kelola Ultimate Team, dan nikmati mode kompetitif dengan gameplay dan animasi terbaru.</p>',
             ],
+            [
+                'nama_produk' => 'Final Fantasy Resonance',
+                'kategori' => 'RPG',
+                'harga' => 729000,
+                'stok' => 10,
+                'foto' => 'ffresonance.png',
+                'image_source' => 'image/ffresonance.png',
+                'detail' => '',
+            ],
         ];
 
         foreach ($games as $game) {
-            $source = public_path('frontend/img/game/' . $game['foto']);
-            if (is_file($source)) {
-                foreach ([
-                    $game['foto'],
-                    'thumb_lg_' . $game['foto'],
-                    'thumb_md_' . $game['foto'],
-                    'thumb_sm_' . $game['foto'],
-                ] as $fileName) {
-                    copy($source, $imageDirectory . '/' . $fileName);
+            $source = isset($game['image_source'])
+                ? public_path($game['image_source'])
+                : public_path('frontend/img/game/' . $game['foto']);
+            if (!is_file($source)) {
+                throw new \RuntimeException('Game catalog image is missing: ' . $source);
+            }
+
+            foreach ([
+                $game['foto'],
+                'thumb_lg_' . $game['foto'],
+                'thumb_md_' . $game['foto'],
+                'thumb_sm_' . $game['foto'],
+            ] as $fileName) {
+                if (!copy($source, $imageDirectory . '/' . $fileName)) {
+                    throw new \RuntimeException('Unable to copy game catalog image: ' . $fileName);
                 }
             }
 
@@ -89,7 +104,7 @@ class GameCatalogSeeder extends Seeder
                     'status' => 1,
                     'detail' => $game['detail'],
                     'harga' => $game['harga'],
-                    'stok' => 100,
+                    'stok' => $game['stok'] ?? 10,
                     'berat' => 0,
                     'foto' => $game['foto'],
                 ]

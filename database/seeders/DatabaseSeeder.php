@@ -50,5 +50,6 @@ class DatabaseSeeder extends Seeder
         $this->call(GameCatalogSeeder::class);
         $this->call(GamingHardwareCatalogSeeder::class);
         $this->call(TrendingGameCatalogSeeder::class);
+        $this->call(ZeldaReviewSeeder::class);
     }
 }

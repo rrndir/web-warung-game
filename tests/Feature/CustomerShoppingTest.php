@@ -103,6 +103,16 @@ class CustomerShoppingTest extends TestCase
             $table->double('harga');
             $table->timestamps();
         });
+        Schema::connection('sqlite')->create('product_reviews', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedBigInteger('produk_id');
+            $table->unsignedBigInteger('customer_id');
+            $table->unsignedTinyInteger('rating');
+            $table->boolean('recommended');
+            $table->text('review');
+            $table->timestamps();
+            $table->unique(['produk_id', 'customer_id']);
+        });
     }
 
     public function test_customer_can_register_and_get_a_customer_profile(): void
@@ -798,6 +808,160 @@ class CustomerShoppingTest extends TestCase
         $this->actingAs($customer)
             ->get(route('backend.order.index'))
             ->assertForbidden();
+    }
+
+    public function test_customer_with_completed_purchase_can_submit_or_update_one_review(): void
+    {
+        [$user, $customer] = $this->createCustomer();
+        $product = $this->createProduct($user);
+        $order = Order::create([
+            'customer_id' => $customer->id,
+            'status' => 'completed',
+            'total_harga' => 100000,
+        ]);
+        OrderItem::create([
+            'order_id' => $order->id,
+            'produk_id' => $product->id,
+            'quantity' => 1,
+            'harga' => 100000,
+        ]);
+
+        $this->actingAs($user)
+            ->post(route('produk.review.store', $product->id), [
+                'rating' => 5,
+                'recommended' => 1,
+                'review' => 'Produk bagus dan sesuai pesanan.',
+            ])
+            ->assertRedirect(route('produk.detail', $product->id));
+
+        $this->assertDatabaseHas('product_reviews', [
+            'produk_id' => $product->id,
+            'customer_id' => $customer->id,
+            'rating' => 5,
+            'recommended' => 1,
+            'review' => 'Produk bagus dan sesuai pesanan.',
+        ]);
+
+        $this->actingAs($user)
+            ->post(route('produk.review.store', $product->id), [
+                'rating' => 4,
+                'recommended' => 0,
+                'review' => 'Pembaruan ulasan setelah digunakan.',
+            ])
+            ->assertRedirect(route('produk.detail', $product->id));
+
+        $this->assertDatabaseCount('product_reviews', 1);
+        $this->assertDatabaseHas('product_reviews', [
+            'produk_id' => $product->id,
+            'customer_id' => $customer->id,
+            'rating' => 4,
+            'recommended' => 0,
+        ]);
+    }
+
+    public function test_logged_in_customer_can_review_product_without_completed_purchase(): void
+    {
+        [$user, $customer] = $this->createCustomer();
+        $product = $this->createProduct($user);
+        $order = Order::create([
+            'customer_id' => $customer->id,
+            'status' => 'pending_payment',
+            'total_harga' => 100000,
+        ]);
+        OrderItem::create([
+            'order_id' => $order->id,
+            'produk_id' => $product->id,
+            'quantity' => 1,
+            'harga' => 100000,
+        ]);
+
+        $this->actingAs($user)
+            ->from(route('produk.detail', $product->id))
+            ->post(route('produk.review.store', $product->id), [
+                'rating' => 5,
+                'recommended' => 1,
+                'review' => 'Produk bagus dan sesuai pesanan.',
+            ])
+            ->assertRedirect(route('produk.detail', $product->id))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('product_reviews', [
+            'produk_id' => $product->id,
+            'customer_id' => $customer->id,
+            'rating' => 5,
+            'recommended' => 1,
+        ]);
+    }
+
+    public function test_guest_is_redirected_to_customer_login_before_reviewing(): void
+    {
+        [$user] = $this->createCustomer();
+        $product = $this->createProduct($user);
+
+        $this->withHeader('referer', route('produk.detail', $product->id))
+            ->post(route('produk.review.store', $product->id), [
+            'rating' => 5,
+            'recommended' => 1,
+            'review' => 'Produk bagus dan sesuai pesanan.',
+        ])->assertRedirect(route('customer.login', [
+            'redirect' => route('produk.detail', $product->id, false),
+        ]));
+
+        $this->assertDatabaseCount('product_reviews', 0);
+    }
+
+    public function test_admin_can_view_and_print_filtered_user_purchase_history(): void
+    {
+        $admin = User::create([
+            'nama' => 'Admin Test',
+            'email' => 'admin-report@example.test',
+            'role' => '1',
+            'status' => 1,
+            'password' => Hash::make('admin-password'),
+        ]);
+        [, $customer] = $this->createCustomer('report-buyer@example.test');
+        $product = $this->createProduct($admin, ['nama_produk' => 'Game Laporan']);
+
+        $includedOrder = Order::create([
+            'customer_id' => $customer->id,
+            'status' => 'completed',
+            'payment_status' => 'paid',
+            'total_harga' => 125000,
+        ]);
+        OrderItem::create([
+            'order_id' => $includedOrder->id,
+            'produk_id' => $product->id,
+            'quantity' => 1,
+            'harga' => 125000,
+        ]);
+
+        $olderOrder = Order::create([
+            'customer_id' => $customer->id,
+            'status' => 'completed',
+            'payment_status' => 'paid',
+            'total_harga' => 50000,
+        ]);
+        $olderOrder->created_at = now()->subDays(5);
+        $olderOrder->save();
+
+        $filters = [
+            'tanggal_awal' => now()->toDateString(),
+            'tanggal_akhir' => now()->toDateString(),
+        ];
+
+        $this->actingAs($admin)
+            ->get(route('backend.laporan.formuser', $filters))
+            ->assertOk()
+            ->assertSee('Laporan Riwayat Pembelian User')
+            ->assertSee('report-buyer@example.test')
+            ->assertSee('Game Laporan')
+            ->assertSee('Rp 125.000')
+            ->assertDontSee('#' . $olderOrder->id);
+
+        $this->post(route('backend.laporan.cetakuser'), $filters)
+            ->assertOk()
+            ->assertSee('Game Laporan')
+            ->assertDontSee('#' . $olderOrder->id);
     }
 
     private function createCustomer(string $email = 'buyer@example.test'): array

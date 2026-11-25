@@ -11,6 +11,7 @@ use App\Http\Controllers\LokasiController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\CustomerAuthController;
 use App\Http\Controllers\Backend\OrderController as BackendOrderController;
+use App\Http\Controllers\ProductReviewController;
 
 Route::get('/', function () {
     // return view('welcome');
@@ -37,8 +38,8 @@ Route::middleware(['auth', 'is.admin'])->prefix('backend')->name('backend.')->gr
 // Route::resource('backend/user', UserController::class)->middleware('auth');
 Route::resource('backend/user', UserController::class, ['as' => 'backend'])->middleware('auth');
 // Route untuk laporan user
-Route::get('backend/laporan/formuser', [UserController::class, 'formUser'])->name('backend.laporan.formuser')->middleware('auth');
-Route::post('backend/laporan/cetakuser', [UserController::class, 'cetakUser'])->name('backend.laporan.cetakuser')->middleware('auth');
+Route::get('backend/laporan/formuser', [UserController::class, 'formUser'])->name('backend.laporan.formuser')->middleware(['auth', 'is.admin']);
+Route::post('backend/laporan/cetakuser', [UserController::class, 'cetakUser'])->name('backend.laporan.cetakuser')->middleware(['auth', 'is.admin']);
 
 // Route untuk Customer
 Route::get('/customer/login', [CustomerAuthController::class, 'showLogin'])->name('customer.login');
@@ -65,6 +66,8 @@ Route::get('/lokasi', [LokasiController::class, 'index'])->name('lokasi');
 
 // Group route untuk customer
 Route::middleware('is.customer')->group(function () {
+    Route::post('/produk/{id}/review', [ProductReviewController::class, 'store'])->name('produk.review.store');
+
     // Route untuk menambahkan produk ke keranjang
     Route::post('add-to-cart/{id}', [OrderController::class, 'addToCart'])->name('order.addToCart');
 
