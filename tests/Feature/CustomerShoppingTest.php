@@ -274,13 +274,13 @@ class CustomerShoppingTest extends TestCase
             $this->assertDatabaseHas('produk', [
                 'nama_produk' => 'Rockstar Games Grand Theft Auto VI PS5 Code-in-Box Region 3',
                 'harga' => 1390000,
-                'stok' => 0,
+                'stok' => 10,
                 'status' => 1,
             ]);
             $this->assertDatabaseHas('produk', [
                 'nama_produk' => 'Capcom Resident Evil Requiem PS5',
                 'harga' => 940000,
-                'stok' => 0,
+                'stok' => 10,
                 'status' => 1,
                 'foto' => 'resident-evil-requiem-cover.jpg',
             ]);
@@ -291,7 +291,7 @@ class CustomerShoppingTest extends TestCase
             $this->assertDatabaseHas('produk', [
                 'nama_produk' => 'Nintendo The Legend of Zelda: Ocarina of Time Nintendo Switch 2',
                 'harga' => 1735000,
-                'stok' => 0,
+                'stok' => 10,
                 'foto' => 'zelda-ocarina-of-time-switch-2.png',
                 'status' => 1,
             ]);
@@ -310,7 +310,7 @@ class CustomerShoppingTest extends TestCase
                 ->assertSee('Grand Theft Auto VI')
                 ->assertSee('Resident Evil Requiem')
                 ->assertSee('Rp. 1.390.000')
-                ->assertSee('Stok Habis')
+                ->assertSee('Masuk untuk Membeli')
                 ->assertSee('storage/img-produk/thumb_md_grand-theft-auto-vi-cover.jpg', false)
                 ->assertSee('storage/img-produk/thumb_md_resident-evil-requiem-cover.jpg', false)
                 ->assertSee('Nintendo Switch 2');
@@ -319,7 +319,7 @@ class CustomerShoppingTest extends TestCase
             $zeldaProduct = Produk::where('nama_produk', 'Nintendo The Legend of Zelda: Ocarina of Time Nintendo Switch 2')->firstOrFail();
             $response->assertSee('storage/img-produk/thumb_md_zelda-ocarina-of-time-switch-2.png', false)
                 ->assertSee('Rp. 1.735.000')
-                ->assertSee('Stok Habis');
+                ->assertSee('Masuk untuk Membeli');
             $this->assertEquals(1735000, $zeldaProduct->harga);
             $this->assertStringContainsString('https://www.nintendo.com/us/nintendo-direct/9-8-2026/', $zeldaProduct->detail);
 
@@ -338,7 +338,7 @@ class CustomerShoppingTest extends TestCase
             $this->assertDatabaseHas('produk', [
                 'nama_produk' => 'Nintendo The Legend of Zelda: Ocarina of Time Nintendo Switch 2',
                 'harga' => 1800000,
-                'stok' => 0,
+                'stok' => 10,
             ]);
         } finally {
             $this->app->usePublicPath($originalPublicPath);

@@ -110,7 +110,6 @@ class TrendingGameCatalogSeeder extends Seeder
                 $updates = [
                     'kategori_id' => $categoryIds[$game['kategori']],
                     'detail' => $game['detail'],
-                    'stok' => 10,
                     'foto' => $game['foto'],
                 ];
                 if ($product->harga <= 0 && $game['harga'] > 0) {
